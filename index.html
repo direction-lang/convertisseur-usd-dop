@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convertisseur USD / DOP</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe3ee;
+      --accent: #1e3a8a;
+      --accent-2: #0f766e;
+      --accent-light: #e0e7ff;
+      --teal-light: #ccfbf1;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --danger: #991b1b;
+      --danger-bg: #fee2e2;
+      --gold: #b45309;
+      --gold-light: #fef3c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 6px 4px;
+    }
+
+    .brand-badge {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 24px rgba(30, 58, 138, 0.18);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 8px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 15px;
+    }
+
+    .rate-box {
+      background: linear-gradient(135deg, var(--accent-light), var(--teal-light));
+      border: 1px solid #c7d2fe;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .rate-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .rate-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input, select, button {
+      font: inherit;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: white;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, var(--accent-2), #14b8a6);
+      color: white;
+    }
+
+    .ghost {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .admin-panel {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff7ed, var(--gold-light));
+      border: 1px solid #fed7aa;
+      display: none;
+    }
+
+    .admin-panel.visible {
+      display: block;
+    }
+
+    .admin-title {
+      margin-top: 0;
+      color: #9a3412;
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      display: none;
+      font-size: 14px;
+    }
+
+    .notice.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .notice.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+      .rate-value { font-size: 20px; }
+      .brand-header { align-items: flex-start; }
+      .brand-title { font-size: 16px; }
+      .brand-badge { width: 54px; height: 54px; border-radius: 16px; }
+    }
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+      .rate-value { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="brand-header">
+      <div class="brand-badge">LFILT</div>
+      <div class="brand-text">
+        <div class="brand-title">Lycée Français International de Las Terrenas</div>
+        <div class="brand-subtitle">Outil interne de conversion monétaire</div>
+      </div>
+    </div>
+    <div class="card">
+      <h1 id="toggleAdmin">Convertisseur USD / DOP</h1>
+      <div class="subtitle">Taux modifiable manuellement en début de chaque mois</div>
+
+      <div class="rate-box">
+        <div class="rate-line">
+          <div>
+            <div><strong>Taux actuel enregistré</strong></div>
+            <div class="small">1 USD = <span id="displayRateInline">58.50</span> DOP</div>
+          </div>
+          <div class="rate-value" id="displayRateMain">58.50 DOP</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field full">
+          <label for="direction">Sens de conversion</label>
+          <select id="direction">
+            <option value="usd_to_dop">USD vers DOP</option>
+            <option value="dop_to_usd">DOP vers USD</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="amount">Montant</label>
+          <input type="number" id="amount" placeholder="Ex. 1000" step="0.01" min="0" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" onclick="convert()">Convertir</button>
+        <button class="ghost" onclick="resetForm()">Réinitialiser</button>
+      </div>
+
+      <div class="result" id="result">Entre un montant puis clique sur « Convertir ».</div>
+
+      <div class="admin-panel" id="adminPanel">
+        <h3 class="admin-title">Paramétrage du taux mensuel</h3>
+        <div class="grid">
+          <div class="field full">
+            <label for="newRate">Nouveau taux (1 USD en DOP)</label>
+            <input type="number" id="newRate" step="0.0001" min="0" placeholder="Ex. 59.2500" />
+          </div>
+          <div class="field full">
+            <label for="monthLabel">Libellé du mois</label>
+            <input type="text" id="monthLabel" placeholder="Ex. Avril 2026" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="secondary" onclick="saveRate()">Enregistrer le nouveau taux</button>
+        </div>
+        <div class="small" style="margin-top: 10px;">Astuce : le panneau admin s’ouvre en cliquant 5 fois sur le titre.</div>
+        <div id="adminNotice" class="notice"></div>
+      </div>
+
+      <div class="footer-note" id="footerInfo">Taux applicable : <strong id="currentMonth">Mars 2026</strong></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'usd_dop_monthly_rate_v1';
+    let titleClicks = 0;
+    let clickTimer = null;
+
+    function getSavedData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { rate: 58.5, month: 'Mars 2026' };
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          rate: Number(parsed.rate) || 58.5,
+          month: parsed.month || 'Mars 2026'
+        };
+      } catch {
+        return { rate: 58.5, month: 'Mars 2026' };
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function formatNumber(value, decimals = 2) {
+      return new Intl.NumberFormat('fr-FR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(value);
+    }
+
+    function refreshRateDisplay() {
+      const data = getSavedData();
+      document.getElementById('displayRateInline').textContent = formatNumber(data.rate, 4);
+      document.getElementById('displayRateMain').textContent = `${formatNumber(data.rate, 4)} DOP`;
+      document.getElementById('currentMonth').textContent = data.month;
+      document.getElementById('newRate').value = data.rate;
+      document.getElementById('monthLabel').value = data.month;
+    }
+
+    function convert() {
+      const amount = Number(document.getElementById('amount').value);
+      const direction = document.getElementById('direction').value;
+      const resultBox = document.getElementById('result');
+      const { rate } = getSavedData();
+
+      if (!amount || amount <= 0) {
+        resultBox.textContent = 'Merci de saisir un montant valide.';
+        return;
+      }
+
+      let result;
+      let text;
+
+      if (direction === 'usd_to_dop') {
+        result = amount * rate;
+        text = `${formatNumber(amount)} USD = ${formatNumber(result)} DOP`;
+      } else {
+        result = amount / rate;
+        text = `${formatNumber(amount)} DOP = ${formatNumber(result)} USD`;
+      }
+
+      resultBox.textContent = text;
+    }
+
+    function resetForm() {
+      document.getElementById('amount').value = '';
+      document.getElementById('direction').value = 'usd_to_dop';
+      document.getElementById('result').textContent = 'Entre un montant puis clique sur « Convertir ».\n';
+    }
+
+    function showAdminNotice(message, type) {
+      const box = document.getElementById('adminNotice');
+      box.className = `notice ${type}`;
+      box.textContent = message;
+    }
+
+    function saveRate() {
+      const newRate = Number(document.getElementById('newRate').value);
+      const monthLabel = document.getElementById('monthLabel').value.trim();
+
+      if (!newRate || newRate <= 0) {
+        showAdminNotice('Le taux doit être supérieur à 0.', 'error');
+        return;
+      }
+
+      if (!monthLabel) {
+        showAdminNotice('Merci de renseigner le mois concerné.', 'error');
+        return;
+      }
+
+      saveData({ rate: newRate, month: monthLabel });
+      refreshRateDisplay();
+      showAdminNotice('Le nouveau taux a bien été enregistré.', 'success');
+    }
+
+    document.getElementById('toggleAdmin').addEventListener('click', () => {
+      titleClicks += 1;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => titleClicks = 0, 1200);
+
+      if (titleClicks >= 5) {
+        document.getElementById('adminPanel').classList.toggle('visible');
+        titleClicks = 0;
+      }
+    });
+
+    refreshRateDisplay();
+  </script>
+</body>
+</html>
